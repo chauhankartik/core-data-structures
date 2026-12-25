@@ -1,0 +1,12 @@
+# Build artifacts
+c/build/
+java/out/
+
+# Editor / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.swp
+*.o
+*.class
