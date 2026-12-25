@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Binary Min-Heap — Study Notes &amp; Mistakes Log</title>
+<style>
+  @page {
+    size: A4;
+    margin: 12mm 13mm 13mm 13mm;
+    @top-left {
+      content: "core-data-structures · Phase 3";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+    @top-right {
+      content: "BinaryMinHeap.java Notes";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "Theory + Implementation + Mistakes & Revision";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+  }
+
+  @page :first {
+    @top-left { content: ""; }
+    @top-right { content: ""; }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "DejaVu Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 8.1pt;
+    line-height: 1.38;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  /* Cover Banner */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #f8fafc;
+    padding: 13px 18px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .hero .kicker {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #7dd3fc;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .hero h1 {
+    font-size: 19pt;
+    margin: 0 0 3px 0;
+    letter-spacing: -0.3px;
+  }
+  .hero .sub {
+    font-size: 8.4pt;
+    color: #cbd5e1;
+    margin: 0;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 7.2pt;
+    color: #e2e8f0;
+  }
+  .pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 11.4pt;
+    color: #0f172a;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 2px;
+    margin: 10px 0 6px 0;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9.2pt;
+    color: #1e3a5f;
+    margin: 8px 0 3px 0;
+    break-after: avoid;
+  }
+  p { margin: 3px 0 4px 0; }
+  ul, ol { margin: 2px 0 4px 0; padding-left: 16px; }
+  li { margin-bottom: 1.8px; }
+
+  /* Inline code & blocks */
+  code {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 7.4pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0.5px 3px;
+    border-radius: 3px;
+  }
+  pre {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 6.45pt;
+    line-height: 1.32;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 9px 12px;
+    border-radius: 6px;
+    margin: 5px 0 7px 0;
+    overflow: hidden;
+    white-space: pre-wrap;
+  }
+  pre .kw { color: #7dd3fc; font-weight: bold; }
+  pre .tp { color: #fde68a; }
+  pre .cm { color: #94a3b8; font-style: italic; }
+  pre .st { color: #86efac; }
+  pre .nu { color: #fca5a5; }
+
+  /* Cards & Callouts */
+  .grid-2 {
+    display: flex;
+    gap: 10px;
+    margin: 6px 0 8px 0;
+  }
+  .card {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 11px;
+    break-inside: avoid;
+  }
+  .card h4 {
+    margin: 0 0 4px 0;
+    font-size: 8.6pt;
+    color: #0284c7;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #0284c7;
+    padding: 7px 11px;
+    border-radius: 0 6px 6px 0;
+    margin: 6px 0 8px 0;
+    break-inside: avoid;
+  }
+  .callout.warn {
+    background: #fef2f2;
+    border-left-color: #dc2626;
+  }
+  .callout.tip {
+    background: #f0fdf4;
+    border-left-color: #16a34a;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 6px 0;
+    font-size: 7.6pt;
+    break-inside: avoid;
+  }
+  th {
+    background: #1e293b;
+    color: #f8fafc;
+    text-align: left;
+    padding: 4px 7px;
+    font-weight: 700;
+  }
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 7px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Mistake entries */
+  .mistake {
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    background: #fffafb;
+    border-radius: 0 6px 6px 0;
+    padding: 5px 9px;
+    margin-bottom: 5px;
+    break-inside: avoid;
+  }
+  .mistake-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5px;
+  }
+  .mistake-title {
+    font-weight: 700;
+    color: #991b1b;
+    font-size: 8.3pt;
+  }
+  .tag {
+    font-size: 6.4pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .tag.runtime { background: #fef3c7; color: #92400e; }
+  .tag.design { background: #e0f2fe; color: #075985; }
+  .tag.mem { background: #f3e8ff; color: #6b21a8; }
+  .mistake p { margin: 1px 0; font-size: 7.7pt; }
+  .bad { color: #b91c1c; font-family: "DejaVu Sans Mono", monospace; font-size: 7.2pt; background: #fee2e2; padding: 0 3px; border-radius: 2px; }
+  .good { color: #166534; font-family: "DejaVu Sans Mono", monospace; font-size: 7.2pt; background: #dcfce7; padding: 0 3px; border-radius: 2px; }
+
+  /* Diagram box */
+  .diagram-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 6px 8px 4px 8px;
+    margin: 5px 0 6px 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .caption {
+    font-size: 7.5pt;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    padding-left: 2px;
+  }
+  .checklist li::before {
+    content: "☐  ";
+    color: #0284c7;
+    font-weight: bold;
+  }
+
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="kicker">Core Data Structures · Java 11 Implementation Notes</div>
+    <h1>Binary Min-Heap</h1>
+    <p class="sub">Theory, array representation, Floyd's <code>O(n)</code> heapify, full implementation walkthrough, and personal mistakes/revision log.</p>
+    <div class="meta-strip">
+      <span class="pill">File: java/src/com/coreds/heap/BinaryMinHeap.java</span>
+      <span class="pill">Tests: 4 / 4 passing (0 warnings)</span>
+      <span class="pill">Theory: theory/03_heaps_and_trees.md</span>
+      <span class="pill">Date: Dec 25, 2026</span>
+    </div>
+  </div>
+
+  <!-- 1. CORE CONCEPT -->
+  <h2>1. Core Concept &amp; Representation</h2>
+  <p>A <strong>Binary Min-Heap</strong> is a <strong>complete binary tree</strong> stored implicitly inside a flat, contiguous array — <em>zero child or parent pointers needed</em>. Every level is completely filled except possibly the last, which fills strictly from left to right.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h4>Heap Invariant (Order Property)</h4>
+      <p>For every non-root index <code>i</code> (<code>0 &lt; i &lt; size</code>):</p>
+      <p style="font-size:9.3pt; font-weight:700; text-align:center; margin:4px 0;"><code>array[parent(i)] &lt;= array[i]</code></p>
+      <p style="font-size:7.8pt; color:#475569;">The global minimum is always at index <code>0</code>. Siblings have <strong>no</strong> ordering guarantee between each other.</p>
+    </div>
+    <div class="card">
+      <h4>0-Based Index Arithmetic</h4>
+      <ul style="margin:2px 0;">
+        <li><code>parent(i) = (i - 1) / 2</code></li>
+        <li><code>left(i) &nbsp;&nbsp;= 2 * i + 1</code></li>
+        <li><code>right(i) &nbsp;= 2 * i + 2</code></li>
+        <li>Last non-leaf = <code>(size / 2) - 1</code></li>
+        <li>Leaves occupy <code>[size / 2 .. size - 1]</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SVG TREE + ARRAY DIAGRAM -->
+  <div class="diagram-box">
+    <svg width="100%" viewBox="0 0 640 168" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, sans-serif">
+      <!-- Tree on Left -->
+      <text x="155" y="15" font-size="9.5" font-weight="bold" fill="#1e3a5f" text-anchor="middle">Logical Complete Binary Tree (value / index)</text>
+      <!-- Edges -->
+      <line x1="155" y1="42" x2="90" y2="85" stroke="#94a3b8" stroke-width="1.8"/>
+      <line x1="155" y1="42" x2="220" y2="85" stroke="#94a3b8" stroke-width="1.8"/>
+      <line x1="90" y1="85" x2="50" y2="132" stroke="#94a3b8" stroke-width="1.8"/>
+      <line x1="90" y1="85" x2="130" y2="132" stroke="#94a3b8" stroke-width="1.8"/>
+      <line x1="220" y1="85" x2="185" y2="132" stroke="#94a3b8" stroke-width="1.8"/>
+      <line x1="220" y1="85" x2="255" y2="132" stroke="#94a3b8" stroke-width="1.8"/>
+      <!-- Nodes -->
+      <g>
+        <circle cx="155" cy="42" r="16" fill="#0284c7" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="155" y="45" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">-2</text>
+        <text x="178" y="34" font-size="7.5" fill="#0284c7" font-weight="bold">[0]</text>
+
+        <circle cx="90" cy="85" r="16" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="90" y="88" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+        <text x="64" y="77" font-size="7.5" fill="#1e3a5f" font-weight="bold">[1]</text>
+
+        <circle cx="220" cy="85" r="16" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="220" y="88" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+        <text x="242" y="77" font-size="7.5" fill="#1e3a5f" font-weight="bold">[2]</text>
+
+        <circle cx="50" cy="132" r="15" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+        <text x="50" y="135" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">4</text>
+        <text x="50" y="159" font-size="7.5" fill="#475569" text-anchor="middle">[3] leaf</text>
+
+        <circle cx="130" cy="132" r="15" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+        <text x="130" y="135" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">9</text>
+        <text x="130" y="159" font-size="7.5" fill="#475569" text-anchor="middle">[4] leaf</text>
+
+        <circle cx="185" cy="132" r="15" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+        <text x="185" y="135" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">6</text>
+        <text x="185" y="159" font-size="7.5" fill="#475569" text-anchor="middle">[5] leaf</text>
+
+        <circle cx="255" cy="132" r="15" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+        <text x="255" y="135" font-size="9" font-weight="bold" fill="#0f172a" text-anchor="middle">7</text>
+        <text x="255" y="159" font-size="7.5" fill="#475569" text-anchor="middle">[6] leaf</text>
+      </g>
+
+      <!-- Divider -->
+      <line x1="312" y1="18" x2="312" y2="155" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- Array on Right -->
+      <text x="475" y="15" font-size="9.5" font-weight="bold" fill="#1e3a5f" text-anchor="middle">Physical Backing Array (heap.array)</text>
+      <!-- Boxes -->
+      <g transform="translate(332, 42)">
+        <rect x="0"   y="0" width="40" height="36" fill="#0284c7" stroke="#0f172a"/>
+        <rect x="40"  y="0" width="40" height="36" fill="#1e3a5f" stroke="#0f172a"/>
+        <rect x="80"  y="0" width="40" height="36" fill="#1e3a5f" stroke="#0f172a"/>
+        <rect x="120" y="0" width="40" height="36" fill="#e2e8f0" stroke="#475569"/>
+        <rect x="160" y="0" width="40" height="36" fill="#e2e8f0" stroke="#475569"/>
+        <rect x="200" y="0" width="40" height="36" fill="#e2e8f0" stroke="#475569"/>
+        <rect x="240" y="0" width="40" height="36" fill="#e2e8f0" stroke="#475569"/>
+
+        <text x="20"  y="22" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">-2</text>
+        <text x="60"  y="22" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+        <text x="100" y="22" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+        <text x="140" y="22" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">4</text>
+        <text x="180" y="22" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">9</text>
+        <text x="220" y="22" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">6</text>
+        <text x="260" y="22" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">7</text>
+
+        <text x="20"  y="50" font-size="8" fill="#475569" text-anchor="middle">0</text>
+        <text x="60"  y="50" font-size="8" fill="#475569" text-anchor="middle">1</text>
+        <text x="100" y="50" font-size="8" fill="#475569" text-anchor="middle">2</text>
+        <text x="140" y="50" font-size="8" fill="#475569" text-anchor="middle">3</text>
+        <text x="180" y="50" font-size="8" fill="#475569" text-anchor="middle">4</text>
+        <text x="220" y="50" font-size="8" fill="#475569" text-anchor="middle">5</text>
+        <text x="260" y="50" font-size="8" fill="#475569" text-anchor="middle">6</text>
+
+        <!-- Bracket for non-leaves vs leaves -->
+        <path d="M 0,62 L 0,68 L 120,68 L 120,62" fill="none" stroke="#1e3a5f" stroke-width="1.3"/>
+        <text x="60" y="81" font-size="7.5" fill="#1e3a5f" font-weight="bold" text-anchor="middle">non-leaves: siftDown 2 → 1 → 0</text>
+
+        <path d="M 122,62 L 122,68 L 280,68 L 280,62" fill="none" stroke="#64748b" stroke-width="1.3"/>
+        <text x="201" y="81" font-size="7.5" fill="#64748b" font-weight="bold" text-anchor="middle">leaves (size/2 .. size-1): 0 work</text>
+
+        <!-- Callout arrow showing index 1's children -->
+        <path d="M 60,-4 Q 100,-20 140,-4" fill="none" stroke="#dc2626" stroke-width="1.1"/>
+        <path d="M 60,-4 Q 120,-28 180,-4" fill="none" stroke="#dc2626" stroke-width="1.1"/>
+        <text x="120" y="-17" font-size="6.8" fill="#dc2626" text-anchor="middle">children of [1] → [3], [4]</text>
+      </g>
+    </svg>
+    <div class="caption">Result of <code>BinaryMinHeap.heapify(List.of(9, 4, 7, 1, -2, 6, 5))</code>. Internal nodes sit in <code>[0..2]</code>; leaves sit in <code>[3..6]</code>.</div>
+  </div>
+
+  <!-- 2. OPERATIONS & COMPLEXITY -->
+  <h2>2. Operations &amp; Complexity</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Operation</th>
+        <th style="width:13%;">Time</th>
+        <th style="width:12%;">Space</th>
+        <th>Mechanism &amp; Key Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>peek()</code></td>
+        <td><code>O(1)</code></td>
+        <td><code>O(1)</code></td>
+        <td>Returns <code>array[0]</code> if <code>size &gt; 0</code>, else <code>null</code>.</td>
+      </tr>
+      <tr>
+        <td><code>push(value)</code></td>
+        <td><code>O(log n)</code>*</td>
+        <td><code>O(1)</code>*</td>
+        <td>Rejects <code>null</code>, calls <code>grow()</code> if full, appends at <code>size</code>, then <strong>siftUp</strong> comparing with parent. (*amortized due to doubling)</td>
+      </tr>
+      <tr>
+        <td><code>pop()</code></td>
+        <td><code>O(log n)</code></td>
+        <td><code>O(1)</code></td>
+        <td>Throws <code>NoSuchElementException</code> if empty. Saves root, swaps with <code>size - 1</code>, decrements <code>size</code>, nulls <code>array[size]</code>, runs <code>siftDown(0)</code>.</td>
+      </tr>
+      <tr>
+        <td><code>heapifySlow(list)</code></td>
+        <td><code>O(n log n)</code></td>
+        <td><code>O(n)</code></td>
+        <td>Calls <code>push()</code> <code>n</code> times. Worst case: every new leaf climbs all <code>log n</code> levels.</td>
+      </tr>
+      <tr>
+        <td><code>heapify(list)</code></td>
+        <td><strong><code>O(n)</code></strong></td>
+        <td><code>O(n)</code></td>
+        <td>Floyd's algorithm: copies directly into <code>heap.array</code>, then runs <code>siftDown(i)</code> from <code>(size / 2) - 1</code> down to <code>0</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Why Floyd's <code>heapify</code> Beats <code>n × push</code></h3>
+  <p>The speedup comes from <strong>where most nodes sit</strong> in a complete binary tree:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Approach</th>
+        <th>Bottom half (<code>n / 2</code> leaves)</th>
+        <th>Root (1 node)</th>
+        <th>Worst-case Total Work</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>n × push</code> (<code>siftUp</code>)</td>
+        <td>Each can climb up to <code>log₂ n</code> levels</td>
+        <td><code>0</code> levels</td>
+        <td><strong><code>O(n log n)</code></strong></td>
+      </tr>
+      <tr>
+        <td>Floyd's <code>heapify</code> (<code>siftDown</code>)</td>
+        <td><strong><code>0</code> work</strong> (already valid 1-node heaps)</td>
+        <td>Can sink up to <code>log₂ n</code> levels</td>
+        <td><strong><code>O(n)</code></strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Proof Sketch:</strong> At height <code>h</code> above the leaves there are at most <code>⌈n / 2^(h+1)⌉</code> nodes, each doing at most <code>h</code> swaps in <code>siftDown</code>:
+    &nbsp;<code>∑ (n / 2^(h+1)) · h &le; n · ∑ (h / 2^(h+1)) = n · 1 = O(n)</code>.
+    (Tight comparison bound: &lt; <code>2n</code> comparisons.)
+  </div>
+
+  <!-- PAGE 2: MISTAKES & REVISION -->
+  <div class="page-break"></div>
+
+  <h2>3. My Mistakes &amp; Revision Log</h2>
+  <p>Every bug, compiler error, and design gap hit during this implementation — review this section before porting to C or moving to the next structure.</p>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">1. Generic array creation: <code>new T[size]</code></span>
+      <span class="tag">Compile Error</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">this.array = new T[size];</span> → fails with <code>error: generic array creation</code> (Java type erasure removes <code>T</code> at runtime).</p>
+    <p><strong>Fix:</strong> <span class="good">this.array = (T[]) new Comparable&lt;?&gt;[initialCapacity];</span> with <code>@SuppressWarnings("unchecked")</code>.</p>
+    <p><strong>Gotcha:</strong> Do <em>not</em> use <code>new Object[size]</code> when field type is <code>T[]</code> — because <code>&lt;T extends Comparable&lt;T&gt;&gt;</code> erases to <code>Comparable</code>, casting <code>Object[]</code> to <code>T[]</code> throws <code>ClassCastException</code> at runtime. And <code>Comparable&lt;?&gt;</code> avoids the <code>[rawtypes]</code> warning under <code>-Xlint:all</code>.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">2. Relational operator <code>&lt;=</code> on generic type <code>T</code></span>
+      <span class="tag">Compile Error</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">if (array[(idx - 1) / 2] &lt;= array[idx]) break;;</span> (also had a double semicolon <code>;;</code>).</p>
+    <p><strong>Why:</strong> Operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> only work on primitives in Java, never on objects or generic <code>T</code>.</p>
+    <p><strong>Fix:</strong> <span class="good">if (array[parent].compareTo(array[idx]) &lt;= 0) break;</span></p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">3. Using <code>this</code> inside <code>static heapify(...)</code></span>
+      <span class="tag">Compile Error</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">this.array = ...</span> inside <code>public static BinaryMinHeap&lt;T&gt; heapify(...)</code>.</p>
+    <p><strong>Why:</strong> A <code>static</code> method belongs to the class, not an instance — there is no <code>this</code>.</p>
+    <p><strong>Fix:</strong> Create <span class="good">BinaryMinHeap&lt;T&gt; heap = new BinaryMinHeap&lt;&gt;(Math.max(8, items.size()));</span>, populate <code>heap.array</code>/<code>heap.size</code>, call <code>heap.siftDown(i)</code>, and return <code>heap</code>.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">4. Operator precedence in last non-leaf formula</span>
+      <span class="tag runtime">Logic Bug</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">for (int i = items.size() - 1 / 2; ...)</span> → evaluates <code>1 / 2 = 0</code> first, giving <code>items.size()</code> (out of bounds!).</p>
+    <p><strong>Fix:</strong> <span class="good">for (int i = (heap.size / 2) - 1; i &gt;= 0; i--)</span></p>
+    <p><strong>Rule:</strong> Always parenthesize division/offset expressions in index math.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">5. Wrong exception on empty <code>pop()</code></span>
+      <span class="tag design">Contract</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">throw new UnsupportedOperationException("Heap is empty");</span></p>
+    <p><strong>Fix:</strong> <span class="good">throw new NoSuchElementException("Heap is empty");</span> — standard Java contract (and <code>TestRunner</code> treats <code>UnsupportedOperationException</code> as <code>[TODO]</code>).</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">6. Missing resize check (<code>grow()</code>) &amp; capacity-0 trap</span>
+      <span class="tag runtime">Runtime Bug</span>
+    </div>
+    <p><strong>Wrong:</strong> <code>push()</code> wrote directly to <code>array[size]</code> with no bounds check, and naive <code>array.length * 2</code> stays <code>0</code> if constructed with <code>initialCapacity == 0</code>.</p>
+    <p><strong>Fix:</strong> Check <span class="good">if (size == array.length) grow();</span> using <span class="good">int newCap = array.length == 0 ? 8 : array.length * 2;</span> and <code>Arrays.copyOf</code>.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">7. GC loitering in <code>pop()</code></span>
+      <span class="tag mem">Memory</span>
+    </div>
+    <p><strong>Wrong:</strong> Decremented <code>size</code> without clearing the vacated slot, keeping a dead object reference alive inside <code>array</code>.</p>
+    <p><strong>Fix:</strong> Add <span class="good">array[size] = null;</span> right after <code>size -= 1;</code> on every array-backed removal in Java.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">8. Silent <code>null</code> drop in <code>push()</code></span>
+      <span class="tag design">Contract</span>
+    </div>
+    <p><strong>Wrong:</strong> <span class="bad">if (value == null) return;</span> silently swallows bugs instead of signaling invalid input.</p>
+    <p><strong>Fix:</strong> <span class="good">Objects.requireNonNull(value, "value must not be null");</span> — matches <code>java.util.PriorityQueue</code>.</p>
+  </div>
+
+  <div class="mistake">
+    <div class="mistake-head">
+      <span class="mistake-title">9. Minor cleanups: <code>swap</code> cast, encapsulation, constructor naming</span>
+      <span class="tag design">Style</span>
+    </div>
+    <ul>
+      <li><code>Object temp = array[i]; array[j] = (T) temp;</code> caused an <code>[unchecked]</code> warning → use <span class="good">T temp = array[i];</span>.</li>
+      <li>Mark fields <code>private T[] array;</code> and <code>private int size;</code> (not package-private).</li>
+      <li>Name constructor param <code>initialCapacity</code> (not <code>size</code>) and throw <code>IllegalArgumentException</code> (not <code>IllegalStateException</code>) for negative input.</li>
+    </ul>
+  </div>
+
+  <!-- PAGE 3: FINAL IMPLEMENTATION + PORT TO C -->
+  <div class="page-break"></div>
+
+  <h2>4. Final Reference Implementation (<code>BinaryMinHeap.java</code>)</h2>
+  <pre><span class="kw">package</span> com.coreds.heap;
+
+<span class="kw">import</span> java.util.Arrays;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.NoSuchElementException;
+<span class="kw">import</span> java.util.Objects;
+
+<span class="kw">public class</span> <span class="tp">BinaryMinHeap</span>&lt;<span class="tp">T</span> <span class="kw">extends</span> <span class="tp">Comparable</span>&lt;<span class="tp">T</span>&gt;&gt; {
+    <span class="kw">private</span> <span class="tp">T</span>[] array;
+    <span class="kw">private int</span> size;
+
+    <span class="kw">public</span> BinaryMinHeap() { <span class="kw">this</span>(<span class="nu">8</span>); }
+
+    @SuppressWarnings(<span class="st">"unchecked"</span>)
+    <span class="kw">public</span> BinaryMinHeap(<span class="kw">int</span> initialCapacity) {
+        <span class="kw">if</span> (initialCapacity &lt; <span class="nu">0</span>)
+            <span class="kw">throw new</span> <span class="tp">IllegalArgumentException</span>(<span class="st">"initialCapacity must be &gt;= 0"</span>);
+        <span class="kw">this</span>.array = (<span class="tp">T</span>[]) <span class="kw">new</span> <span class="tp">Comparable</span>&lt;?&gt;[initialCapacity];
+        <span class="kw">this</span>.size = <span class="nu">0</span>;
+    }
+
+    <span class="cm">// O(n log n) — kept for side-by-side comparison</span>
+    <span class="kw">public static</span> &lt;<span class="tp">T</span> <span class="kw">extends</span> <span class="tp">Comparable</span>&lt;<span class="tp">T</span>&gt;&gt; <span class="tp">BinaryMinHeap</span>&lt;<span class="tp">T</span>&gt; heapifySlow(<span class="tp">List</span>&lt;<span class="tp">T</span>&gt; items) {
+        <span class="tp">Objects</span>.requireNonNull(items, <span class="st">"items must not be null"</span>);
+        <span class="tp">BinaryMinHeap</span>&lt;<span class="tp">T</span>&gt; heap = <span class="kw">new</span> <span class="tp">BinaryMinHeap</span>&lt;&gt;(<span class="tp">Math</span>.max(<span class="nu">8</span>, items.size()));
+        <span class="kw">for</span> (<span class="tp">T</span> data : items) heap.push(data);
+        <span class="kw">return</span> heap;
+    }
+
+    <span class="cm">// Floyd's O(n) bottom-up heap construction</span>
+    <span class="kw">public static</span> &lt;<span class="tp">T</span> <span class="kw">extends</span> <span class="tp">Comparable</span>&lt;<span class="tp">T</span>&gt;&gt; <span class="tp">BinaryMinHeap</span>&lt;<span class="tp">T</span>&gt; heapify(<span class="tp">List</span>&lt;<span class="tp">T</span>&gt; items) {
+        <span class="tp">Objects</span>.requireNonNull(items, <span class="st">"items must not be null"</span>);
+        <span class="tp">BinaryMinHeap</span>&lt;<span class="tp">T</span>&gt; heap = <span class="kw">new</span> <span class="tp">BinaryMinHeap</span>&lt;&gt;(<span class="tp">Math</span>.max(<span class="nu">8</span>, items.size()));
+        <span class="kw">for</span> (<span class="tp">T</span> data : items)
+            heap.array[heap.size++] = <span class="tp">Objects</span>.requireNonNull(data, <span class="st">"item must not be null"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = (heap.size / <span class="nu">2</span>) - <span class="nu">1</span>; i &gt;= <span class="nu">0</span>; i--)
+            heap.siftDown(i);
+        <span class="kw">return</span> heap;
+    }
+
+    <span class="kw">public int</span> size() { <span class="kw">return</span> size; }
+    <span class="kw">public boolean</span> isEmpty() { <span class="kw">return</span> size() == <span class="nu">0</span>; }
+    <span class="kw">public</span> <span class="tp">T</span> peek() { <span class="kw">return</span> size &gt; <span class="nu">0</span> ? array[<span class="nu">0</span>] : <span class="kw">null</span>; }
+
+    <span class="kw">public void</span> push(<span class="tp">T</span> value) {
+        <span class="tp">Objects</span>.requireNonNull(value, <span class="st">"value must not be null"</span>);
+        <span class="kw">if</span> (size == array.length) grow();
+        array[size++] = value;
+        <span class="kw">int</span> idx = size - <span class="nu">1</span>;
+        <span class="kw">while</span> (idx &gt; <span class="nu">0</span>) {
+            <span class="kw">int</span> parent = (idx - <span class="nu">1</span>) / <span class="nu">2</span>;
+            <span class="kw">if</span> (array[parent].compareTo(array[idx]) &lt;= <span class="nu">0</span>) <span class="kw">break</span>;
+            swap(parent, idx);
+            idx = parent;
+        }
+    }
+
+    <span class="kw">public</span> <span class="tp">T</span> pop() {
+        <span class="kw">if</span> (size == <span class="nu">0</span>) <span class="kw">throw new</span> <span class="tp">NoSuchElementException</span>(<span class="st">"Heap is empty"</span>);
+        <span class="tp">T</span> data = array[<span class="nu">0</span>];
+        swap(<span class="nu">0</span>, size - <span class="nu">1</span>);
+        array[--size] = <span class="kw">null</span>;
+        siftDown(<span class="nu">0</span>);
+        <span class="kw">return</span> data;
+    }
+
+    <span class="kw">private void</span> siftDown(<span class="kw">int</span> idx) {
+        <span class="kw">while</span> (<span class="nu">2</span> * idx + <span class="nu">1</span> &lt; size) {
+            <span class="kw">int</span> left = <span class="nu">2</span> * idx + <span class="nu">1</span>, right = left + <span class="nu">1</span>, smallest = left;
+            <span class="kw">if</span> (right &lt; size &amp;&amp; array[right].compareTo(array[left]) &lt; <span class="nu">0</span>) smallest = right;
+            <span class="kw">if</span> (array[idx].compareTo(array[smallest]) &lt;= <span class="nu">0</span>) <span class="kw">break</span>;
+            swap(idx, smallest);
+            idx = smallest;
+        }
+    }
+
+    <span class="kw">private void</span> grow() {
+        array = <span class="tp">Arrays</span>.copyOf(array, array.length == <span class="nu">0</span> ? <span class="nu">8</span> : array.length * <span class="nu">2</span>);
+    }
+
+    <span class="kw">private void</span> swap(<span class="kw">int</span> i, <span class="kw">int</span> j) {
+        <span class="tp">T</span> temp = array[i]; array[i] = array[j]; array[j] = temp;
+    }
+}</pre>
+
+  <!-- 5. C PORT & REVISION -->
+  <div class="page-break"></div>
+
+  <h2>5. Java vs. C Comparison (Next Step: <code>c/src/binary_heap.c</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%;">Aspect</th>
+        <th style="width:38%;">Java (<code>BinaryMinHeap.java</code>)</th>
+        <th style="width:38%;">C11 (<code>c/src/binary_heap.c</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Backing storage</td>
+        <td><code>T[]</code> (erased to <code>Comparable&lt;?&gt;[]</code> of refs)</td>
+        <td><code>int64_t *data</code> (contiguous 8-byte values)</td>
+      </tr>
+      <tr>
+        <td>Cache locality</td>
+        <td>Pointer chase per boxed <code>Integer</code>/<code>Long</code></td>
+        <td>8 elements per 64-byte cache line</td>
+      </tr>
+      <tr>
+        <td>Comparison</td>
+        <td><code>a.compareTo(b) &lt;= 0</code></td>
+        <td>Direct primitive <code>a &lt;= b</code></td>
+      </tr>
+      <tr>
+        <td>Resize</td>
+        <td><code>Arrays.copyOf(array, newCap)</code></td>
+        <td><code>realloc</code> to <code>tmp</code> pointer + overflow guard</td>
+      </tr>
+      <tr>
+        <td>Empty / errors</td>
+        <td><code>NoSuchElementException</code> / <code>null</code> peek</td>
+        <td>Return <code>false</code>, write output via <code>int64_t *out</code></td>
+      </tr>
+      <tr>
+        <td>Memory cleanup</td>
+        <td><code>array[size] = null;</code> (GC)</td>
+        <td><code>heap_free(h)</code> calls <code>free(h-&gt;data)</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. 60-Second Revision Checklist</h2>
+  <ul class="checklist">
+    <li>Can I write <code>parent</code>, <code>left</code>, <code>right</code>, and last non-leaf index without peeking?</li>
+    <li>Can I explain why <code>new Comparable&lt;?&gt;[n]</code> works and why <code>new Object[n]</code> throws <code>ClassCastException</code>?</li>
+    <li>In <code>siftDown</code>, why do we loop on <code>2 * idx + 1 &lt; size</code> and check <code>right &lt; size</code> before comparing children?</li>
+    <li>Why is Floyd's <code>heapify</code> <code>O(n)</code> while calling <code>push()</code> <code>n</code> times is <code>O(n log n)</code>?</li>
+    <li>Did I remember to guard <code>initialCapacity == 0</code>, reject <code>null</code>, and clear <code>array[size] = null</code> in <code>pop()</code>?</li>
+    <li>Next challenge: implement <code>c/src/binary_heap.c</code> and pass <code>make san-c MODULE=binary_heap</code> with zero warnings or leaks.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>Verification Snapshot:</strong> <code>make test-java SUITE=HeapTest</code> → <strong>0 warnings, 4 / 4 passed</strong> (<code>pushPop</code>, <code>resize</code>, <code>heapify</code>, <code>heapifySlow</code>).
+  </div>
+
+  <h2>7. Key Edge Cases &amp; Test Matrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%;">Case</th>
+        <th style="width:30%;">What could break</th>
+        <th>How our implementation handles it</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>new BinaryMinHeap&lt;&gt;(0)</code></td>
+        <td><code>0 * 2 == 0</code> infinite resize failure</td>
+        <td><code>grow()</code> jumps <code>0 → 8</code>, then doubles</td>
+      </tr>
+      <tr>
+        <td><code>new BinaryMinHeap&lt;&gt;(-5)</code></td>
+        <td>Confusing <code>NegativeArraySizeException</code></td>
+        <td>Throws <code>IllegalArgumentException</code> upfront</td>
+      </tr>
+      <tr>
+        <td><code>push(null)</code> / <code>null</code> item</td>
+        <td>Silent drop or deferred <code>NullPointerException</code></td>
+        <td><code>Objects.requireNonNull</code> fails fast at insertion</td>
+      </tr>
+      <tr>
+        <td><code>pop()</code> on empty heap</td>
+        <td><code>ArrayIndexOutOfBoundsException</code></td>
+        <td>Throws <code>NoSuchElementException</code></td>
+      </tr>
+      <tr>
+        <td><code>heapify(List.of())</code></td>
+        <td>Negative start index <code>-1</code> or 0-cap array</td>
+        <td>Allocates <code>Math.max(8, 0)</code>; loop condition <code>i &gt;= 0</code> skips cleanly</td>
+      </tr>
+      <tr>
+        <td>Duplicate keys (e.g. <code>17, 17</code>)</td>
+        <td>Infinite swap loop if using <code>&lt; 0</code></td>
+        <td>Stop condition uses <code>&lt;= 0</code> in both <code>push</code> and <code>siftDown</code></td>
+      </tr>
+      <tr>
+        <td>Even vs. odd <code>size</code></td>
+        <td>Reading missing <code>right</code> child at last parent</td>
+        <td>Checks <code>right &lt; size</code> before comparing <code>array[right]</code> and <code>array[left]</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>My Next Practice Notes</h3>
+  <div style="border: 1px dashed #94a3b8; border-radius: 6px; padding: 10px 12px; min-height: 120px; background: #f8fafc; color: #94a3b8; font-size: 7.5pt;">
+    Space for C port notes (<code>c/src/binary_heap.c</code>), timings comparing <code>heapify</code> vs <code>heapifySlow</code> on <code>n = 1,000,000</code>, or Indexed PQ follow-up ideas...
+  </div>
+
+</body>
+</html>

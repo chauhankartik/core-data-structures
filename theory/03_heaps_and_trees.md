@@ -25,6 +25,16 @@ $$\text{arr}[\text{parent}(i)] \le \text{arr}[i]$$
   - Proof sketch: half the nodes are leaves (0 work), 1/4 are height 1 (≤ 1 swap), 1/8 are height 2 (≤ 2 swaps):
     $$\sum_{h=0}^{\lfloor \log_2 n \rfloor} \frac{n}{2^{h+1}} \cdot h \le n \sum_{h=0}^{\infty} \frac{h}{2^{h+1}} = n$$
 
+### Why Floyd's `heapify` Beats `n × push`
+The difference comes from **where most nodes live** in a complete binary tree:
+
+| Approach | Bottom half (`n/2` leaves) | Root (1 node) | Worst-case total |
+|---|---|---|---|
+| `n` × `push` (`sift_up`) | Each can climb up to `log n` levels | `0` levels | **`O(n log n)`** |
+| Floyd's `heapify` (`sift_down`) | `0` work (leaves are already valid heaps) | Can sink up to `log n` levels | **`O(n)`** |
+
+Copying directly into the backing array and running `sift_down` bottom-up also avoids repeated capacity checks and resizing inside `push`.
+
 > Tip: In `sift_down`, find the smaller of `left` and `right` (if they exist), compare with parent, swap if smaller, continue until invariant holds.
 
 ---
